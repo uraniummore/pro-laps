@@ -1,0 +1,9 @@
+# Editor files
+\.vscode/
+\.idea/
+
+# Python
+__pycache__/
+
+# SQLite
+*.db
