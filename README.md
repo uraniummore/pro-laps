@@ -1,6 +1,21 @@
-# Prolaps guide
+# ProLaps guide
 
 This is a guide/manual/log of what I am doing here.
+
+## How to build and start this project?
+
+![McFly starting the Delorean.](https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmVwY2NmczVjb2E5M3NqeHhxMzUxYWZjMG4xbmZhZ3locnpjNm5kOSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/bz8PnQIZSD4RtU3Ckv/giphy.gif)
+
+For now, all you need to do is install the dependencies and then run the app. As for the environment, consider using [pyenv](https://github.com/pyenv/pyenv). The `.python-version` file in the root of this project has `venv-prolaps` for the virtualenv activation, so using it would be quite convenient.
+
+So basically, you just:
+
+1. (Optional.) Install pyenv, create the virtualenv. Python version is `3.13.3`.
+2. Run `pip install -r requirements.txt`.
+3. Once the dependencies are installed, launch the thing: `fastapi dev app/main.py`.
+
+That's it! For now. If it gets too complex later or I actually get to deploying, it'll be even simpler, because I will pack everything in a container, and all you'll need is Docker.
+
 
 ## What does this thing do?
 
@@ -25,3 +40,17 @@ The descriptions will be in alphabetical order, and the paths witll start with a
 * `/infrastructure` - it holds the "foreign objects" in this app. Whatever side library we use, it goes in here. Prime example is SQLAlchemy or any other database interacting tool, Redis for instance. The reason they are kept separately is to keep it, is [SOLID](https://en.wikipedia.org/wiki/SOLID)'s [ISP](https://en.wikipedia.org/wiki/Interface_segregation_principle), [DIP](https://en.wikipedia.org/wiki/Dependency_inversion_principle) and [OCP](https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle) principles. We keep those isolated, which enables us to plug in different technologies for whatever tasks we have. The artifacts of those technologies will never leave `/infrastructure`. All they do is return objects in a predetermined format, like the Repositories: SQLAlchemy repo will never return an SQLAlchemy object. If you query a vehicle, you get a Vehicle **entity**, an object described in `/domain`, not the DBVehicle (which is the Alchemy's internal definition for your model).
 
 * `/tests` - we write `assertTrue(True)` here to make sure our app performs as expected. Don't forget to use `coverage` in order to never miss a rogue code block.
+
+## The models duplication
+
+I have learned that in clean architecture, to get the separation of responsibilities, you pay with some duplication. 
+
+1. When you define a model to work with, you have at least two declarations: your "truth", the Domain Entity. 'Tis written in pure Python, and generally if it is just a bunch of fields, you declare a dataclass and be done with it.
+
+2. For the purposes of persistence, you have to declare the model in your ORM. It might and most likely will be a slightly different variation, since its fields now have to be declared as the column of your database model, not just a dataclass.
+
+3. (Optional.) If you are using FastAPI, you want schemas for your return types. That means declaring entity schemas in the `/app` section (in this case), which will - once again - have similar fields, but in this case the difference is these schemas are more like the types in TypeScript (duh, Pydantic is a typing library, after all). It is not just unnecessary, it's a bad practice to define all fields in one schema. Instead, you define *only* the fields which are required for a given context. Is this a GET endpoint, which returns an object from the database? Define all fields. Is this a POST endpoint to create a new entry? It doesn't need an ID. Your usernames are not allowed to be changed? Your PUT endpoint won't need neither ID nor username.
+
+4. (Only for engineering insanity, like this project.) I intend to learn about ORMs. This means I will add more than just SQLAlchemy, eventually. Which means I am going to have quadruple declarations for my models. While it *is* absolute madness, I only do it for educational purposes, and obviously, a real project wouldn't have that much.
+
+"*You can't sit in two chairs...*"
