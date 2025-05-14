@@ -15,3 +15,4 @@ class DBVehicle(BaseModel):
     year = Column(Integer)
     vin = Column(String)
     color = Column(String)
+    odometer = Column(Integer)

@@ -9,4 +9,5 @@ class Vehicle:
     model: str
     year: int
     vin: str
+    odometer: int
     color: Optional[str] = None
