@@ -2,7 +2,9 @@
 
 This is a guide/manual/log of what I am doing here.
 
-## How to build and start this project?
+## How do I... 
+
+### ...build and start this project?
 
 ![McFly starting the Delorean.](https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmVwY2NmczVjb2E5M3NqeHhxMzUxYWZjMG4xbmZhZ3locnpjNm5kOSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/bz8PnQIZSD4RtU3Ckv/giphy.gif)
 
@@ -15,6 +17,20 @@ So basically, you just:
 3. Once the dependencies are installed, launch the thing: `fastapi dev app/main.py`.
 
 That's it! For now. If it gets too complex later or I actually get to deploying, it'll be even simpler, because I will pack everything in a container, and all you'll need is Docker.
+
+### ...add a new model with this architecture?
+
+Isolation of responsibilities comes with duplication and moderate complection. So here's what one has to do to add a new model:
+
+1. Define the model's fields, its blueprint in `/domain/models`.
+
+2. Now we want to actually be able to save it. Which calls for creating that model in `/infrastructure/.../models` (the ellipsis stands for the tech name, for example - SQLAlchemy).
+
+3. We defined the schema in our ORM, but we can't operate that model. So we create a repository blueprint (protocol) in `/domain/repositories`.
+
+4. Now go and implement your repository in `/infrastructure/.../repositories`. Actual code now, not just an interface.
+
+5. So we pretty much have everything ready to write actual logic, so we do just that: go to `/domain/services` and write "`while True: sleep(10)`" to win in this life.
 
 
 ## What does this thing do?
@@ -41,7 +57,13 @@ The descriptions will be in alphabetical order, and the paths witll start with a
 
 * `/tests` - we write `assertTrue(True)` here to make sure our app performs as expected. Don't forget to use `coverage` in order to never miss a rogue code block.
 
-## The models duplication
+## Weird stuff and problems
+
+I decided to list weird, unusual and problematic moments of this project as well.
+
+### The models' duplication
+
+> "*You can't sit in two chairs...*"
 
 I have learned that in clean architecture, to get the separation of responsibilities, you pay with some duplication. 
 
@@ -53,4 +75,3 @@ I have learned that in clean architecture, to get the separation of responsibili
 
 4. (Only for engineering insanity, like this project.) I intend to learn about ORMs. This means I will add more than just SQLAlchemy, eventually. Which means I am going to have quadruple declarations for my models. While it *is* absolute madness, I only do it for educational purposes, and obviously, a real project wouldn't have that much.
 
-"*You can't sit in two chairs...*"
